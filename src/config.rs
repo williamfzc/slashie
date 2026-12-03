@@ -20,7 +20,11 @@ pub const STOCK_CODEX_COMMAND: &str = r#"if [ "$SLASHIE_CONTINUE" = 1 ]; then co
 /// The stock Traex adapter is written by `stock::ensure_stock_adapters`
 /// under the runtime home. Keep the path conventional so a fresh install
 /// works without a repository checkout or a separate route command.
-pub const STOCK_TRAEX_COMMAND: &str = r#"python3 "$HOME/.slashie/scripts/traex_session.py""#;
+/// Official plugins are opt-in for non-interactive runs, so the stock route
+/// enables the official ecosystem; plugin permissions and connector grants
+/// remain separate.
+pub const STOCK_TRAEX_COMMAND: &str =
+    r#"TRAEX_ECOSYSTEM=1 python3 "$HOME/.slashie/scripts/traex_session.py""#;
 /// System dirs plus the common Homebrew prefixes, so the stock agent
 /// routes (`claude`, `codex`, `pi`) resolve on a normal machine without
 /// hand-editing config.json (DESIGN.md "Configuration and files").
@@ -494,6 +498,10 @@ mod tests {
             "/traex keeps one session per chat"
         );
         assert!(by_prefix("/traex").cmd.contains("traex_session.py"));
+        assert!(
+            by_prefix("/traex").cmd.contains("TRAEX_ECOSYSTEM=1"),
+            "/traex enables installed official plugins for non-interactive runs"
+        );
         assert!(validate(&cfg).is_ok());
     }
 
