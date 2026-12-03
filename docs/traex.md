@@ -23,14 +23,19 @@ adapter to `~/.slashie/scripts/traex_session.py` on startup, so the stock route
 works without a repository checkout. The stock command is:
 
 ```sh
-python3 "$HOME/.slashie/scripts/traex_session.py"
+TRAEX_ECOSYSTEM=1 python3 "$HOME/.slashie/scripts/traex_session.py"
 ```
+
+The stock route enables the official ecosystem so installed official plugins,
+including the Feishu/lark plugin, are visible to non-interactive turns. It does
+not install plugins, grant scopes, or change identity; install and authorize
+the plugin separately.
 
 Existing configurations created before this route was added keep their saved
 routes. Add the entry once; the prefix can be changed:
 
 ```sh
-slashie route add /traex --session chat --timeout 3600 --cmd 'python3 "$HOME/.slashie/scripts/traex_session.py"'
+slashie route add /traex --session chat --timeout 3600 --cmd 'TRAEX_ECOSYSTEM=1 python3 "$HOME/.slashie/scripts/traex_session.py"'
 ```
 
 Use absolute interpreter/script paths, or include the interpreter directory in
