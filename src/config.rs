@@ -24,6 +24,8 @@ pub const STOCK_CODEX_COMMAND: &str = r#"if [ "$SLASHIE_CONTINUE" = 1 ]; then co
 /// enables the official ecosystem; plugin permissions and connector grants
 /// remain separate.
 pub const STOCK_TRAEX_COMMAND: &str =
+    r#"TRAEX_ECOSYSTEM=1 python3 "${SLASHIE_HOME:-$HOME/.slashie}/scripts/traex_session.py""#;
+pub const LEGACY_STOCK_TRAEX_COMMAND: &str =
     r#"TRAEX_ECOSYSTEM=1 python3 "$HOME/.slashie/scripts/traex_session.py""#;
 /// System dirs plus the common Homebrew prefixes, so the stock agent
 /// routes (`claude`, `codex`, `pi`) resolve on a normal machine without
