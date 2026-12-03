@@ -26,7 +26,8 @@ def parse_result(output, expected_id):
     saved_id = None
     started = completed = False
     answer = ""
-    for line in output.splitlines():
+    # JSONL uses LF framing; Unicode separators inside JSON strings are data.
+    for line in output.split("\n"):
         if not line.strip():
             continue
         event = json.loads(line)

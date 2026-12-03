@@ -105,6 +105,7 @@ pub fn build_inputs(route_prefix: &str, msg: &Message, key: &ConversationKey) ->
 /// already completed a command and may resume its agent session.
 #[derive(Debug, Clone, Default)]
 pub struct SessionEnv {
+    pub runtime_home: Option<std::path::PathBuf>,
     pub channel: String,
     pub chat_id: String,
     pub topic_id: String,
@@ -341,9 +342,16 @@ pub fn run_command_with(
         } else {
             r#"exec codex exec --json --skip-git-repo-check -- "$SLASHIE_PROMPT""#
         }
+    } else if route.prefix == "/traex" && route.cmd == crate::config::LEGACY_STOCK_TRAEX_COMMAND {
+        crate::config::STOCK_TRAEX_COMMAND
     } else {
         &route.cmd
     };
+    if let Some(home) = &session.runtime_home {
+        if let Ok(home) = std::path::absolute(home) {
+            cmd.env("SLASHIE_HOME", home);
+        }
+    }
     cmd.arg("-c").arg(program);
     cmd.env("SLASHIE_ARGS", &inputs.args);
     cmd.env("SLASHIE_PROMPT", &inputs.prompt);
@@ -844,6 +852,51 @@ fi
             )
         );
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn stock_traex_uses_custom_runtime_home_for_new_and_saved_routes() {
+        let root = std::env::temp_dir().join(format!("slashie traex home {}", std::process::id()));
+        std::fs::create_dir_all(root.join("scripts")).unwrap();
+        std::fs::write(root.join("scripts/traex_session.py"), b"fixture").unwrap();
+        let fake_python = root.join("python3");
+        std::fs::write(
+            &fake_python,
+            "#!/bin/sh\n[ \"$TRAEX_ECOSYSTEM\" = 1 ] && [ -f \"$1\" ] && printf 'adapter found'\n",
+        )
+        .unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&fake_python, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let session = SessionEnv {
+            runtime_home: Some(root.clone()),
+            ..SessionEnv::default()
+        };
+        let inputs = CommandInputs {
+            args: String::new(),
+            prompt: String::new(),
+            source: String::new(),
+            id: String::new(),
+            link: String::new(),
+        };
+        for command in [
+            crate::config::STOCK_TRAEX_COMMAND,
+            crate::config::LEGACY_STOCK_TRAEX_COMMAND,
+        ] {
+            let mut route = route(command);
+            route.prefix = "/traex".into();
+            let out = run_command_with(
+                &route,
+                &inputs,
+                &session,
+                &[root.to_string_lossy().into_owned()],
+                "/tmp",
+                Arc::new(AtomicBool::new(false)),
+            );
+            assert_eq!(out.exit_code, Some(0));
+            assert_eq!(out.reply_text, "adapter found");
+        }
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

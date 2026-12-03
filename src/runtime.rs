@@ -753,6 +753,7 @@ impl Runtime {
             None
         };
         let mut session = SessionEnv {
+            runtime_home: Some(self.home.clone()),
             channel: key.channel.clone(),
             chat_id: key.chat_id.clone(),
             topic_id: key.topic_id.clone().unwrap_or_default(),
