@@ -12,6 +12,7 @@ mod mailbox;
 mod process;
 mod runtime;
 mod state;
+mod stock;
 // The status copy table is consumed by the menu bar (tray build); the
 // headless artifact compiles it so both builds share one copy mapping.
 #[allow(dead_code)]
@@ -185,6 +186,8 @@ fn main() {
     let home = runtime_home();
     std::fs::create_dir_all(&home)
         .unwrap_or_else(|e| fail(&format!("cannot create {}: {}", home.display(), e)));
+    stock::ensure_stock_adapters(&home)
+        .unwrap_or_else(|e| fail(&format!("cannot install stock adapters: {}", e)));
 
     // Exclusive instance lock, held until shutdown; a Finder-launched second
     // instance shows the native alert and exits. A headless conflict explains

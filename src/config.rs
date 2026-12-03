@@ -17,6 +17,10 @@ pub const DEFAULT_DELIVERY_HINT: &str = "先读上下文，再决定是否回复
 pub const DEFAULT_TIMEOUT_SECS: u64 = 30;
 /// The only command eligible for managed Codex follow-up steering.
 pub const STOCK_CODEX_COMMAND: &str = r#"if [ "$SLASHIE_CONTINUE" = 1 ]; then codex exec resume --last --skip-git-repo-check -- "$SLASHIE_PROMPT"; else codex exec --skip-git-repo-check -- "$SLASHIE_PROMPT"; fi"#;
+/// The stock Traex adapter is written by `stock::ensure_stock_adapters`
+/// under the runtime home. Keep the path conventional so a fresh install
+/// works without a repository checkout or a separate route command.
+pub const STOCK_TRAEX_COMMAND: &str = r#"python3 "$HOME/.slashie/scripts/traex_session.py""#;
 /// System dirs plus the common Homebrew prefixes, so the stock agent
 /// routes (`claude`, `codex`, `pi`) resolve on a normal machine without
 /// hand-editing config.json (DESIGN.md "Configuration and files").
@@ -136,6 +140,12 @@ if [ "$SLASHIE_CONTINUE" = 1 ]; then printf '%s' "$SLASHIE_PROMPT" | "$tool" -p 
                     "/codex",
                     STOCK_CODEX_COMMAND,
                     Some(120),
+                    Some("chat"),
+                ),
+                (
+                    "/traex",
+                    STOCK_TRAEX_COMMAND,
+                    Some(3600),
                     Some("chat"),
                 ),
             ]
@@ -370,8 +380,9 @@ mod tests {
             .iter()
             .map(|route| route.prefix.as_str())
             .collect();
-        assert_eq!(prefixes, ["/ping", "/pi", "/claude", "/codex"]);
+        assert_eq!(prefixes, ["/ping", "/pi", "/claude", "/codex", "/traex"]);
         assert_eq!(cfg.routes[0].cmd, "echo pong");
+        assert_eq!(cfg.routes[4].cmd, STOCK_TRAEX_COMMAND);
         assert_eq!(DEFAULT_POLL_INTERVAL, 5);
         assert_eq!(cfg.poll_interval, DEFAULT_POLL_INTERVAL);
     }
@@ -477,6 +488,12 @@ mod tests {
             );
             assert!(by_prefix(prefix).cmd.contains("SLASHIE_CONTINUE"));
         }
+        assert_eq!(
+            by_prefix("/traex").session.as_deref(),
+            Some("chat"),
+            "/traex keeps one session per chat"
+        );
+        assert!(by_prefix("/traex").cmd.contains("traex_session.py"));
         assert!(validate(&cfg).is_ok());
     }
 

@@ -152,7 +152,7 @@ The operating contract for local agents is available with:
 slashie --skill
 ```
 
-The stock configuration includes `/ping`, `/pi`, `/claude`, and `/codex`. Add the required agent binaries and runtimes to `process_path` when they are not already on the host `PATH`. The [technical design](docs/DESIGN.md) documents route fields, environment variables, polling, limits, and the channel boundary.
+The stock configuration includes `/ping`, `/pi`, `/claude`, `/codex`, and `/traex`. Add the required agent binaries and runtimes to `process_path` when they are not already on the host `PATH`. The [technical design](docs/DESIGN.md) documents route fields, environment variables, polling, limits, and the channel boundary.
 
 ## Conversation sessions and reset behavior
 

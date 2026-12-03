@@ -53,6 +53,8 @@ Two layers, by [design](DESIGN.md):
 | Commands in one conversation run in order; conversations run in parallel | `mailbox::same_conversation_runs_in_order_different_conversations_interleave`, `mailbox::conversations_progress_in_parallel` |
 | Doubao model defaults and message overrides preserve exact sessions, prompts, source, and permission defaults | `scripts/test_doubao_adapter.py` (fake provider; named models, IDs, option errors, literal prompt text, exact resume, and per-turn override reset) |
 | Queue caps: bursts stay bounded, overflow is left for later scans, nothing claimed is stranded | `mailbox::full_mailbox_reports_full_and_new_conversations_exhaust`, `runtime::same_conversation_burst_is_capped_at_the_mailbox_not_silently_lost`, `runtime::queue_bound_leaves_candidates_unclaimed`, `runtime::conversation_slots_cap_claims_without_stranding_them` |
+| Traex forwards the literal combined prompt, keeps native permissions/model defaults, closes stdin, and resumes the exact chat/topic ID across adapter restarts | `python3 scripts/test_traex_adapter.py`: first/resume argv, prompt/model literals, fallback and isolation tests ([Traex CLI](traex.md)) |
+| Traex failures, missing or changed IDs, malformed JSONL and incomplete turns never create or replace a session marker | `python3 scripts/test_traex_adapter.py`: failure matrix, invalid saved marker, missing executable/workspace tests |
 
 ## Duplicates, claims, and recovery
 

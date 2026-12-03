@@ -12,3 +12,4 @@ description: Entry point for the Slashie product, interaction, and engineering s
 - [Test coverage](testing.md) maps user stories to automated tests and live acceptance.
 - [Continuous integration](ci.md) defines the canonical build and check matrix.
 - [Doubao CLI](doubao.md) documents the local session route and reproducible conversation acceptance.
+- [Traex CLI](traex.md) documents the independent TraeCode session adapter and its synthetic verification boundary.
