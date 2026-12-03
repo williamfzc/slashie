@@ -112,7 +112,7 @@ The published Linux binary does not start with an older glibc, as on Ubuntu 22.0
 To pin a release or choose the install directory:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/williamfzc/slashie/main/install.sh | sh -s -- v0.3.1
+curl -fsSL https://raw.githubusercontent.com/williamfzc/slashie/main/install.sh | sh -s -- v0.4.0
 curl -fsSL https://raw.githubusercontent.com/williamfzc/slashie/main/install.sh | INSTALL_DIR="$HOME/bin" sh
 ```
 
