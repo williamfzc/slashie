@@ -14,8 +14,8 @@ is a release gate, not a push gate.
 
 Two layers, by [design](DESIGN.md):
 
-1. **Automated (`cargo test`)** — mock transport, fake Lark CLI, fake route
-   commands. No network, isolated state, deterministic. This layer is the
+1. **Automated (`cargo test` and Python adapter tests)** — mock transport,
+   fake Lark CLI, fake route commands. No network, isolated state, deterministic. This layer is the
    regression contract: a user story with no row below is not protected.
 2. **Live acceptance** — `scripts/test_feishu_coverage.py` and the Doubao
    session acceptance ([Doubao CLI](doubao.md)) against real Feishu and real
@@ -51,6 +51,7 @@ Two layers, by [design](DESIGN.md):
 | An interrupted turn retries removal of its own acknowledgment without sending terminal success or failure | `runtime::interrupted_ack_clear_is_durable_and_retried_by_flush` |
 | Topic reply stays in its thread and its session | `runtime::topic_reply_maps_to_its_own_session_and_thread_reply`, `lark::reply_in_thread_passes_the_flag` |
 | Commands in one conversation run in order; conversations run in parallel | `mailbox::same_conversation_runs_in_order_different_conversations_interleave`, `mailbox::conversations_progress_in_parallel` |
+| Doubao model defaults and message overrides preserve exact sessions, prompts, source, and permission defaults | `scripts/test_doubao_adapter.py` (fake provider; named models, IDs, option errors, literal prompt text, exact resume, and per-turn override reset) |
 | Queue caps: bursts stay bounded, overflow is left for later scans, nothing claimed is stranded | `mailbox::full_mailbox_reports_full_and_new_conversations_exhaust`, `runtime::same_conversation_burst_is_capped_at_the_mailbox_not_silently_lost`, `runtime::queue_bound_leaves_candidates_unclaimed`, `runtime::conversation_slots_cap_claims_without_stranding_them` |
 
 ## Duplicates, claims, and recovery

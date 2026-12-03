@@ -22,6 +22,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Documentation structure
         run: python3 scripts/check_docs.py
+      - name: Doubao adapter boundaries
+        run: python3 scripts/test_doubao_adapter.py
       - name: Format
         run: cargo fmt --all --check
       - name: Clippy (strict)

@@ -20,6 +20,49 @@ The adapter locates `doubao` on `PATH`; `DOUBAO_CLI` can select an explicit exec
 
 The adapter reads the combined `SLASHIE_PROMPT` first, including the source message link; `SLASHIE_ARGS` is a compatibility fallback. Doubao must use its own authorized tools to read the link when the task requires it. A navigation link is not a copied sharing snapshot, and missing permissions are not worked around. Doubao print mode must see stdin EOF. The adapter uses closed input and captures JSON, printing only the answer to Slashie. It records request/answer evidence to `doubao-turns.jsonl` only when `SLASHIE_RECORD_TURNS=1`; the acceptance script opts in for invented data. Keep these files private and out of commits. Normal routes retain only the resume marker.
 
+### Model selection
+
+Set `DOUBAO_MODEL` when starting Slashie to choose a default for Doubao routes:
+
+```sh
+DOUBAO_MODEL="DeepSeek V4.1 Flash" slashie
+```
+
+For a route-specific default, set the variable in that route's command:
+
+```sh
+slashie route add /doubao --session chat --timeout 3600 \
+  --cmd 'DOUBAO_MODEL="DeepSeek V4.1 Flash" python3 "/absolute/path/to/slashie/scripts/doubao_session.py"'
+```
+
+If `/doubao` already exists, edit its command in Settings or remove and re-add
+that route. Use readable model names from `doubao model list --json`; numeric
+IDs remain supported, but users do not need to memorize them. Name resolution
+and ambiguity checks belong to the provider, not a hardcoded Slashie mapping.
+
+A leading option in a Feishu command overrides the default for that turn:
+
+```text
+/doubao --model "DeepSeek V4.1 Flash" Summarize this topic.
+/doubao --model="GPT 6.2 Sol" Review this plan.
+```
+
+The precedence is the message option, then the route's `DOUBAO_MODEL`, then the
+startup environment, then the provider default. Unset or blank environment
+values preserve provider selection. The adapter passes the chosen value as a
+literal `--model` argument on both new and resumed turns, keeps the exact
+session ID, and does not save message overrides as future defaults.
+
+Only a leading option in `SLASHIE_ARGS` is parsed. Model-like text in the prompt
+body, quoted examples, trailing text, route instructions, or source metadata is
+not an option. Use `--` before the prompt to make leading option-like text
+literal, for example `/doubao -- Explain --model` or
+`/doubao --model "DeepSeek V4.1 Flash" -- --model is a CLI option`. The adapter removes only the
+control prefix from the raw request's unique occurrence in `SLASHIE_PROMPT`,
+preserving the route instructions and source. A missing value, duplicate
+leading model option, empty prompt, or ambiguous combined prompt fails before
+the provider is invoked. Provider validation and authorization remain unchanged.
+
 ## Reproducible local verification
 
 Build the headless binary with the canonical [CI checks](ci.md), then run:
